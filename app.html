@@ -513,11 +513,14 @@
 
           // Add click handler for toggling task
           const checkbox = taskElement.querySelector('input[type="checkbox"]');
-          const checkboxWrapper = taskElement.querySelector('.w-6.h-6');
-          checkboxWrapper.addEventListener('click', () => {
-            checkbox.checked = !checkbox.checked;
-            toggleTask(task.id);
-          });
+          const checkboxWrapper = taskElement.querySelector('.w-8.h-8');
+          if (checkboxWrapper) {
+            checkboxWrapper.addEventListener('click', (e) => {
+              e.stopPropagation();
+              checkbox.checked = !checkbox.checked;
+              toggleTask(task.id);
+            });
+          }
 
           // Add click handler for delete button
           const deleteBtn = taskElement.querySelector('[data-delete-id]');
