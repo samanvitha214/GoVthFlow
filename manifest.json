@@ -1,0 +1,29 @@
+{
+    "name": "GoVthFlow",
+    "short_name": "GoVth",
+    "description": "Empower your workflow with focused sessions.",
+    "id": "/",
+    "start_url": "/app.html",
+    "display": "standalone",
+    "background_color": "#7c3aed",
+    "theme_color": "#7c3aed",
+    "orientation": "portrait",
+    "categories": [
+        "productivity",
+        "utilities"
+    ],
+    "icons": [
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/3563/3563395.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/3563/3563395.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

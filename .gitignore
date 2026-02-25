@@ -1,0 +1,7 @@
+node_modules/
+npm-debug.log
+.env
+govthflow.db
+package-lock.json
+.vscode/
+.DS_Store

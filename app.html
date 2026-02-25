@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>GoVthFlow</title>
+  <!-- PWA Support -->
+  <link rel="manifest" href="/manifest.json?v=11">
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3563/3563395.png">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3563/3563395.png">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS (v3 via CDN for quick prototyping) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Outfit", "sans-serif"],
+          },
+          colors: {
+            primary: {
+              50: "#f6f3ff",
+              100: "#ede9fe",
+              200: "#ddd6fe",
+              300: "#c4b5fd",
+              400: "#a78bfa",
+              500: "#8b5cf6",
+              600: "#7c3aed",
+              700: "#6d28d9",
+              800: "#5b21b6",
+              900: "#4c1d95",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #f9fafb;
+    }
+
+    /* Force Full Screen on Mobile \u0026 Tablets */
+    @media (max-width: 1023px) {
+      #app {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom) !important;
+      }
+
+      .pt-safe {
+        padding-top: env(safe-area-inset-top) !important;
+      }
+    }
+
+    .fade-out {
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+      pointer-events: none;
+    }
+
+    /* Custom Checkbox Style */
+    .checkbox-wrapper input:checked+div {
+      background-color: #8b5cf6;
+      border-color: #8b5cf6;
+    }
+
+    .checkbox-wrapper input:checked+div svg {
+      display: block;
+    }
+
+    /* Mobile Safe Area */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .pt-safe {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body
+  class="bg-gray-50 text-gray-800 antialiased min-h-[100dvh] h-[100dvh] flex flex-col overflow-hidden relative selection:bg-primary-200">
+
+  <!-- Splash Screen -->
+  <div id="splash"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-primary-600 text-white transition-opacity duration-700">
+    <div class="animate-pulse flex flex-col items-center">
+      <h1 class="text-4xl font-bold tracking-tight">GoVthFlow</h1>
+      <p class="mt-2 text-primary-200 font-light tracking-wide text-sm">Empower your workflow</p>
+    </div>
+  </div>
+
+  <!-- Main App Container (Hidden initially) -->
+  <div id="app"
+    class="hidden flex-1 flex flex-col relative h-full w-full lg:max-w-md lg:mx-auto bg-white lg:rounded-3xl lg:shadow-2xl lg:my-8 lg:h-[90vh] overflow-hidden pt-safe pb-safe">
+
+    <!-- Decorational Background Blurs (Hidden on Mobile) -->
+    <div
+      class="hidden sm:block absolute top-0 left-0 w-full h-48 bg-gradient-to-b from-primary-100/50 to-transparent pointer-events-none">
+    </div>
+
+
+
+    <!-- Header Section (Tightened for Mobile) -->
+    <div class="relative z-20 flex justify-between items-center px-4 py-3 sm:px-6 sm:py-6">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-primary-100 p-2 rounded-xl text-primary-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">GoVthFlow</h2>
+      </div>
+      <div class="relative">
+        <button id="menuButton"
+          class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+          </svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div id="dropdownMenu"
+          class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50">
+          <div class="py-2">
+            <button id="addTaskBtn"
+              class="w-full px-4 py-3 text-left hover:bg-primary-50 transition-colors flex items-center gap-3 text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              <span class="font-medium">Add New Task</span>
+            </button>
+            <button id="clearCompletedBtn"
+              class="w-full px-4 py-3 text-left hover:bg-red-50 transition-colors flex items-center gap-3 text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span class="font-medium">Clear Completed</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Content Area (Reduced Top Padding) -->
+    <div class="flex-1 overflow-y-auto px-4 sm:px-6 pb-32 scrollbar-hide">
+
+      <!-- Timer/Progress Section (Tightened) -->
+      <div class="mt-4 sm:mt-6 mb-6 sm:mb-8 text-center relative">
+
+        <!-- Timer Display (Refined for Mobile, Fixed Clipping) -->
+        <div class="relative w-64 h-64 sm:w-56 sm:h-56 mx-auto flex items-center justify-center">
+          <!-- Background Circle -->
+          <svg class="absolute inset-0 w-full h-full transform -rotate-90 overflow-visible" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="14" fill="transparent"
+              class="text-gray-100" />
+            <circle id="progressCircle" cx="100" cy="100" r="90" stroke="currentColor" stroke-width="14"
+              fill="transparent" stroke-dasharray="565" stroke-dashoffset="141" stroke-linecap="round"
+              class="text-primary-500 shadow-lg drop-shadow-[0_0_12px_rgba(139,92,246,0.5)] transition-all duration-300" />
+          </svg>
+          <div class="relative z-10 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="text-7xl sm:text-6xl font-bold text-gray-900 tabular-nums">25:00</span>
+            <span id="timerStatus"
+              class="text-lg sm:text-base text-gray-500 mt-2 font-black uppercase tracking-widest">Ready</span>
+          </div>
+        </div>
+
+        <!-- Timer Controls (Larger for Mobile) -->
+        <div class="flex items-center justify-center gap-4 mt-8 sm:mt-6">
+          <button id="startTimerBtn"
+            class="bg-primary-600 hover:bg-primary-700 text-white px-8 py-3.5 sm:px-6 sm:py-2.5 rounded-xl sm:rounded-lg font-bold sm:font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-lg sm:text-base">Start</span>
+          </button>
+
+          <button id="pauseTimerBtn"
+            class="hidden bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Pause
+          </button>
+
+          <button id="resumeTimerBtn"
+            class="hidden bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Resume
+          </button>
+
+          <button id="stopTimerBtn"
+            class="hidden bg-red-500 hover:bg-red-600 text-white px-5 py-2.5 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="totalTimeLabel"
+          class="text-gray-500 font-bold text-sm mt-6 uppercase tracking-widest bg-gray-100/50 inline-block px-4 py-1.5 rounded-full">
+          Today's Total: <span id="totalTime" class="text-primary-600 font-black">0m</span>
+        </p>
+      </div>
+
+      <!-- To-do Task List (Better Scaling) -->
+      <div class="flex justify-between items-center mb-4 mt-8 px-1">
+        <h3 class="text-2xl font-bold text-gray-900">Today's Tasks</h3>
+        <button id="quickAddBtn"
+          class="text-primary-600 hover:text-primary-700 font-bold text-base flex items-center gap-2 hover:bg-primary-50 px-4 py-2 rounded-xl transition-all active:scale-95 border-2 border-primary-50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
+          </svg>
+          Add Task
+        </button>
+      </div>
+      <div class="space-y-3" id="taskList">
+
+        <!-- Task Item 1 -->
+        <label
+          class="group flex justify-between items-center bg-white border border-gray-100 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-primary-200 transition-all cursor-pointer checkbox-wrapper active:scale-[0.98]">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center group-hover:bg-orange-100 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+              </svg>
+            </div>
+            <span class="text-gray-700 font-semibold text-lg group-hover:text-primary-700 transition-colors">Design
+              Web
+              Page</span>
+          </div>
+          <input type="checkbox" class="hidden">
+          <div
+            class="w-8 h-8 rounded-full border-2 border-gray-200 flex items-center justify-center transition-all group-hover:border-primary-300">
+            <svg class="w-4 h-4 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+        </label>
+
+        <!-- Task Item 2 -->
+        <label
+          class="group flex justify-between items-center bg-white border border-gray-100 p-3 sm:p-4 rounded-xl shadow-sm hover:shadow-md hover:border-primary-200 transition-all cursor-pointer checkbox-wrapper">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-10 h-10 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <span class="text-gray-700 font-medium group-hover:text-primary-700 transition-colors">Write a Poem</span>
+          </div>
+          <input type="checkbox" class="hidden">
+          <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center transition-colors">
+            <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+        </label>
+
+        <!-- Task Item 3 -->
+        <label
+          class="group flex justify-between items-center bg-white border border-gray-100 p-3 sm:p-4 rounded-xl shadow-sm hover:shadow-md hover:border-primary-200 transition-all cursor-pointer checkbox-wrapper">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center group-hover:bg-emerald-100 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+            </div>
+            <span class="text-gray-700 font-medium group-hover:text-primary-700 transition-colors">Go for a
+              Walk</span>
+          </div>
+          <input type="checkbox" class="hidden">
+          <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center transition-colors">
+            <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Button Section (Now Fixed at Bottom for Mobile) -->
+    <div
+      class="fixed bottom-0 left-0 w-full p-3 sm:p-4 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-40 flex justify-center sm:relative sm:bg-transparent sm:backdrop-blur-none sm:border-0 sm:pt-2">
+      <div class="w-full max-w-md">
+        <button id="mainStartSessionBtn"
+          class="w-full bg-gradient-to-r from-primary-600 to-primary-700 text-white font-bold px-8 py-5 rounded-2xl shadow-lg shadow-primary-500/30 hover:shadow-primary-600/50 hover:to-primary-800 transform hover:-translate-y-0.5 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+          <span class="text-lg">Start Focus Session</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Modal for Timer Settings -->
+    <div id="timerModal"
+      class="hidden fixed inset-0 z-50 modal-overlay bg-black/50 flex items-center justify-center p-4">
+      <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">⏱️ Set Focus Duration</h3>
+        <input id="timerDurationInput" type="number" min="1" max="120" value="25"
+          class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-primary-500 focus:outline-none text-lg font-semibold text-center"
+          placeholder="Minutes">
+        <div class="flex gap-3 mt-6">
+          <button id="cancelTimerBtn"
+            class="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors">
+            Cancel
+          </button>
+          <button id="confirmTimerBtn"
+            class="flex-1 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-colors">
+            Start
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Modal for Add Task -->
+    <div id="taskModal"
+      class="hidden fixed inset-0 z-50 modal-overlay bg-black/50 flex items-center justify-center p-4">
+      <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">➕ Add New Task</h3>
+        <input id="taskNameInput" type="text" maxlength="100"
+          class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-primary-500 focus:outline-none text-lg"
+          placeholder="Enter task name...">
+        <div class="flex gap-3 mt-6">
+          <button id="cancelTaskBtn"
+            class="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors">
+            Cancel
+          </button>
+          <button id="confirmTaskBtn"
+            class="flex-1 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-colors">
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Modal for Focus Session -->
+    <div id="sessionModal"
+      class="hidden fixed inset-0 z-50 modal-overlay bg-black/50 flex items-center justify-center p-4">
+      <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">🎯 Start Focus Session</h3>
+        <input id="sessionDurationInput" type="number" min="1" max="120" value="25"
+          class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-primary-500 focus:outline-none text-lg font-semibold text-center"
+          placeholder="Minutes">
+        <div class="flex gap-3 mt-6">
+          <button id="cancelSessionBtn"
+            class="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors">
+            Cancel
+          </button>
+          <button id="confirmSessionBtn"
+            class="flex-1 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-colors">
+            Start
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal for Clear Completed -->
+    <div id="confirmModal"
+      class="hidden fixed inset-0 z-50 modal-overlay bg-black/50 flex items-center justify-center p-4">
+      <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
+        <h3 class="text-xl font-bold text-gray-900 mb-2">⚠️ Confirm Deletion</h3>
+        <p class="text-gray-600 mb-6">Are you sure you want to delete all completed tasks? This action cannot be
+          undone.
+        </p>
+        <div class="flex gap-3">
+          <button id="cancelConfirmBtn"
+            class="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-semibold transition-colors">
+            Cancel
+          </button>
+          <button id="confirmDeleteBtn"
+            class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors">
+            Delete
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  </div>
+
+  <script>
+    // Use relative URL or current origin for dynamic cloud compatibility
+    const API_URL = window.location.origin + '/api';
+
+    // Icon mapping for tasks
+    const iconMapping = {
+      'design': `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>`,
+      'write': `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>`,
+      'walk': `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>`,
+      'default': `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>`
+    };
+
+    // Color mapping for tasks
+    const colorMapping = {
+      'orange': { bg: 'bg-orange-50', hoverBg: 'group-hover:bg-orange-100', text: 'text-orange-500' },
+      'blue': { bg: 'bg-blue-50', hoverBg: 'group-hover:bg-blue-100', text: 'text-blue-500' },
+      'emerald': { bg: 'bg-emerald-50', hoverBg: 'group-hover:bg-emerald-100', text: 'text-emerald-500' },
+      'purple': { bg: 'bg-purple-50', hoverBg: 'group-hover:bg-purple-100', text: 'text-purple-500' }
+    };
+
+    // Fetch and display tasks from backend
+    async function loadTasks() {
+      try {
+        const response = await fetch(`${API_URL}/tasks`);
+        const tasks = await response.json();
+
+        const taskContainer = document.getElementById('taskList');
+        taskContainer.innerHTML = ''; // Clear existing tasks
+
+        tasks.forEach(task => {
+          const color = colorMapping[task.color] || colorMapping['purple'];
+          const icon = iconMapping[task.icon] || iconMapping['default'];
+
+          const taskElement = document.createElement('div');
+          taskElement.className = `group relative flex justify-between items-center bg-white border border-gray-100 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-primary-200 transition-all ${task.completed ? 'opacity-60' : ''} active:scale-[0.98]`;
+          taskElement.innerHTML = `
+            <label class="flex items-center gap-4 flex-1 cursor-pointer">
+               <div class="w-14 h-14 rounded-2xl ${color.bg} ${color.text} flex items-center justify-center ${color.hoverBg} transition-colors">
+                    ${icon}
+               </div>
+               <span class="text-gray-700 font-bold text-xl group-hover:text-primary-700 transition-colors ${task.completed ? 'line-through' : ''}">${task.title}</span>
+            </label>
+            <div class="flex items-center gap-3">
+              <input type="checkbox" class="hidden" data-task-id="${task.id}" ${task.completed ? 'checked' : ''}>
+              <div class="w-8 h-8 rounded-full border-2 border-gray-200 flex items-center justify-center transition-all cursor-pointer ${task.completed ? 'bg-primary-500 border-primary-500' : 'group-hover:border-primary-300'}">
+                  <svg class="w-4 h-4 text-white ${task.completed ? '' : 'hidden'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+              </div>
+              <button class="md:opacity-0 group-hover:opacity-100 p-2 hover:bg-red-50 rounded-xl transition-all text-red-400 hover:text-red-600 active:bg-red-100" data-delete-id="${task.id}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          `;
+
+          // Add click handler for toggling task
+          const checkbox = taskElement.querySelector('input[type="checkbox"]');
+          const checkboxWrapper = taskElement.querySelector('.w-6.h-6');
+          checkboxWrapper.addEventListener('click', () => {
+            checkbox.checked = !checkbox.checked;
+            toggleTask(task.id);
+          });
+
+          // Add click handler for delete button
+          const deleteBtn = taskElement.querySelector('[data-delete-id]');
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteTask(task.id);
+          });
+
+          taskContainer.appendChild(taskElement);
+        });
+      } catch (error) {
+        console.error('Failed to load tasks:', error);
+      }
+    }
+
+    // Toggle task completion
+    async function toggleTask(taskId) {
+      try {
+        const response = await fetch(`${API_URL}/tasks/${taskId}/toggle`, {
+          method: 'PUT'
+        });
+        const updatedTask = await response.json();
+
+        // Reload tasks to reflect changes
+        loadTasks();
+      } catch (error) {
+        console.error('Failed to toggle task:', error);
+      }
+    }
+
+    // =================== TIMER FUNCTIONALITY ===================
+    let timerInterval = null;
+    let totalSeconds = 25 * 60; // Default 25 minutes
+    let remainingSeconds = totalSeconds;
+    let isTimerRunning = false;
+    let sessionStartTime = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStatus = document.getElementById('timerStatus');
+    const totalTimeDisplay = document.getElementById('totalTime');
+    const progressCircle = document.getElementById('progressCircle');
+
+    const startBtn = document.getElementById('startTimerBtn');
+    const pauseBtn = document.getElementById('pauseTimerBtn');
+    const resumeBtn = document.getElementById('resumeTimerBtn');
+    const stopBtn = document.getElementById('stopTimerBtn');
+
+    // Format seconds to MM:SS
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Update progress circle based on time remaining
+    function updateProgressCircle() {
+      const radius = 90;
+      const circumference = 2 * Math.PI * radius;
+      const progress = 1 - (remainingSeconds / totalSeconds);
+      const offset = circumference * (1 - progress);
+
+      progressCircle.style.strokeDasharray = circumference;
+      progressCircle.style.strokeDashoffset = offset;
+    }
+
+    // Update timer display
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      updateProgressCircle();
+    }
+
+    // Start timer countdown
+    function startTimerCountdown() {
+      if (isTimerRunning) return;
+
+      isTimerRunning = true;
+      sessionStartTime = Date.now();
+      timerStatus.textContent = 'Focusing...';
+
+      // Update button visibility
+      startBtn.classList.add('hidden');
+      pauseBtn.classList.remove('hidden');
+      stopBtn.classList.remove('hidden');
+      resumeBtn.classList.add('hidden');
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+
+        if (remainingSeconds <= 0) {
+          completeTimerSession();
+        }
+      }, 1000);
+    }
+
+    // Pause timer
+    function pauseTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      timerStatus.textContent = 'Paused ⏸️';
+
+      pauseBtn.classList.add('hidden');
+      resumeBtn.classList.remove('hidden');
+    }
+
+    // Resume timer
+    function resumeTimer() {
+      startTimerCountdown();
+      resumeBtn.classList.add('hidden');
+      pauseBtn.classList.remove('hidden');
+    }
+
+    // Stop timer
+    function stopTimer() {
+      if (!confirm('Stop the timer? Your progress won\'t be saved.')) return;
+
+      resetTimer();
+    }
+
+    // Reset timer to initial state
+    function resetTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      remainingSeconds = totalSeconds;
+      sessionStartTime = null;
+
+      updateTimerDisplay();
+      timerStatus.textContent = 'Ready';
+
+      startBtn.classList.remove('hidden');
+      pauseBtn.classList.add('hidden');
+      resumeBtn.classList.add('hidden');
+      stopBtn.classList.add('hidden');
+    }
+
+    // Play notification sound using Web Audio API
+    function playNotificationSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Create a pleasant three-tone chime
+        const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5 (C major chord)
+        const duration = 0.15; // Duration of each tone
+
+        frequencies.forEach((freq, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+
+          oscillator.frequency.value = freq;
+          oscillator.type = 'sine'; // Smooth sine wave
+
+          // Envelope for smooth attack and decay
+          const startTime = audioContext.currentTime + (index * duration);
+          gainNode.gain.setValueAtTime(0, startTime);
+          gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.05);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+          oscillator.start(startTime);
+          oscillator.stop(startTime + duration);
+        });
+      } catch (error) {
+        console.error('Failed to play notification sound:', error);
+      }
+    }
+
+    // Complete timer session (when countdown reaches 0)
+    async function completeTimerSession() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+
+      timerStatus.textContent = 'Complete! 🎉';
+      const completedMinutes = Math.round(totalSeconds / 60);
+
+      // Play notification sound
+      playNotificationSound();
+
+      // Save session to backend
+      try {
+        await fetch(`${API_URL}/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ duration: completedMinutes })
+        });
+
+        // Show notification
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Focus Session Complete! 🎉', {
+            body: `You completed ${completedMinutes} minutes of focused work!`,
+            icon: '/favicon.ico'
+          });
+        } else {
+          alert(`🎉 Focus session complete! You focused for ${completedMinutes} minutes!`);
+        }
+
+        // Update today's total
+        await loadFocusTime();
+      } catch (error) {
+        console.error('Failed to save session:', error);
+      }
+
+      // Reset for next session
+      setTimeout(resetTimer, 2000);
+    }
+
+    // Change timer duration
+    function setTimerDuration() {
+      if (isTimerRunning) {
+        alert('Stop the current timer first!');
+        return;
+      }
+
+      const minutes = prompt('Set timer duration (minutes):', '25');
+      if (!minutes || isNaN(minutes) || minutes <= 0) return;
+
+      totalSeconds = parseInt(minutes) * 60;
+      remainingSeconds = totalSeconds;
+      updateTimerDisplay();
+    }
+
+    // Request notification permission
+    function requestNotificationPermission() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }
+
+    // Load today's focus time
+    async function loadFocusTime() {
+      try {
+        const response = await fetch(`${API_URL}/sessions/today`);
+        const data = await response.json();
+
+        const minutes = data.total || 0;
+        totalTimeDisplay.textContent = `${minutes}m`;
+      } catch (error) {
+        console.error('Failed to load focus time:', error);
+        totalTimeDisplay.textContent = '0m';
+      }
+    }
+
+    // =================== MODAL HELPERS ===================
+    function showModal(modalId, focusElementId = null) {
+      const modal = document.getElementById(modalId);
+      modal.classList.remove('hidden');
+      if (focusElementId) {
+        setTimeout(() => {
+          document.getElementById(focusElementId)?.focus();
+        }, 100);
+      }
+    }
+
+    function hideModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.add('hidden');
+    }
+
+    // Delete a task
+    async function deleteTask(taskId) {
+      if (!confirm('Are you sure you want to delete this task?')) return;
+
+      try {
+        await fetch(`${API_URL}/tasks/${taskId}`, {
+          method: 'DELETE'
+        });
+        loadTasks(); // Reload tasks
+      } catch (error) {
+        console.error('Failed to delete task:', error);
+        alert('Failed to delete task!');
+      }
+    }
+
+    // Create a new task (using modal)
+    function createTask() {
+      showModal('taskModal', 'taskNameInput');
+    }
+
+    async function submitNewTask() {
+      const titleInput = document.getElementById('taskNameInput');
+      const title = titleInput.value.trim();
+
+      if (!title) return;
+
+      const colors = ['orange', 'blue', 'emerald', 'purple'];
+      const icons = ['default', 'design', 'write', 'walk'];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
+      try {
+        await fetch(`${API_URL}/tasks`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: title,
+            icon: randomIcon,
+            color: randomColor
+          })
+        });
+        loadTasks(); // Reload tasks
+        titleInput.value = ''; // Clear input
+        hideModal('taskModal');
+      } catch (error) {
+        console.error('Failed to create task:', error);
+        alert('Failed to create task. Make sure the backend is running!');
+      }
+    }
+
+    // Clear all completed tasks (show confirmation modal)
+    function clearCompleted() {
+      showModal('confirmModal');
+    }
+
+    // Execute clear completed after confirmation
+    async function executeClearCompleted() {
+      try {
+        const response = await fetch(`${API_URL}/tasks`);
+        const tasks = await response.json();
+        const completedTasks = tasks.filter(t => t.completed);
+
+        if (completedTasks.length === 0) {
+          alert('No completed tasks to delete!');
+          hideModal('confirmModal');
+          return;
+        }
+
+        for (const task of completedTasks) {
+          await fetch(`${API_URL}/tasks/${task.id}`, {
+            method: 'DELETE'
+          });
+        }
+
+        loadTasks(); // Reload tasks
+        hideModal('confirmModal');
+        alert(`${completedTasks.length} completed task(s) deleted!`);
+      } catch (error) {
+        console.error('Failed to clear completed tasks:', error);
+        alert('Failed to clear completed tasks!');
+        hideModal('confirmModal');
+      }
+    }
+
+    // Start focus session (using modal)
+    function startSession() {
+      showModal('sessionModal', 'sessionDurationInput');
+    }
+
+    async function submitSession() {
+      const durationInput = document.getElementById('sessionDurationInput');
+      const duration = parseInt(durationInput.value);
+
+      if (!duration || isNaN(duration)) return;
+
+      try {
+        await fetch(`${API_URL}/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ duration: duration })
+        });
+
+        alert(`Focus session of ${duration} minutes started! 🎯`);
+        loadFocusTime(); // Refresh focus time
+        hideModal('sessionModal');
+      } catch (error) {
+        console.error('Failed to start session:', error);
+        alert('Failed to start session. Make sure the backend is running!');
+      }
+    }
+
+    // Show splash screen, then app after delay
+    window.onload = () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash');
+        const app = document.getElementById('app');
+
+        splash.classList.add('fade-out');
+        app.classList.remove('hidden'); // Show app immediately behind
+        app.classList.add('animate-fade-in'); // Optional entry animation
+
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 800); // 800ms matches css transition
+
+        // Load data from backend
+        loadTasks();
+        loadFocusTime();
+      }, 2000); // reduced to 2s for better UX
+    };
+
+    // Attach event listener to "Start Focus Session" button
+    const startButton = document.getElementById('mainStartSessionBtn');
+    if (startButton) {
+      startButton.addEventListener('click', startSession);
+    }
+
+    // Menu dropdown toggle
+    const menuButton = document.getElementById('menuButton');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+
+    menuButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('hidden');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', () => {
+      if (!dropdownMenu.classList.contains('hidden')) {
+        dropdownMenu.classList.add('hidden');
+      }
+    });
+
+    // Add task buttons (both menu and quick add)
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const quickAddBtn = document.getElementById('quickAddBtn');
+
+    addTaskBtn.addEventListener('click', () => {
+      dropdownMenu.classList.add('hidden');
+      createTask();
+    });
+
+    quickAddBtn.addEventListener('click', createTask);
+
+    // Clear completed button
+    const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+    clearCompletedBtn.addEventListener('click', () => {
+      dropdownMenu.classList.add('hidden');
+      clearCompleted();
+    });
+
+    // Timer button listeners
+    startBtn.addEventListener('click', () => {
+      showModal('timerModal', 'timerDurationInput');
+    });
+
+    // Timer modal event listeners
+    document.getElementById('confirmTimerBtn').addEventListener('click', () => {
+      const duration = parseInt(document.getElementById('timerDurationInput').value);
+      if (duration && !isNaN(duration) && duration > 0) {
+        totalSeconds = duration * 60;
+        remainingSeconds = totalSeconds;
+        updateTimerDisplay();
+        startTimerCountdown();
+        hideModal('timerModal');
+      }
+    });
+
+    document.getElementById('cancelTimerBtn').addEventListener('click', () => {
+      hideModal('timerModal');
+    });
+
+    // Task modal event listeners
+    document.getElementById('confirmTaskBtn').addEventListener('click', submitNewTask);
+    document.getElementById('cancelTaskBtn').addEventListener('click', () => {
+      hideModal('taskModal');
+      document.getElementById('taskNameInput').value = '';
+    });
+
+    // Session modal event listeners
+    document.getElementById('confirmSessionBtn').addEventListener('click', submitSession);
+    document.getElementById('cancelSessionBtn').addEventListener('click', () => {
+      hideModal('sessionModal');
+    });
+
+    // Enter key to submit modals
+    document.getElementById('timerDurationInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('confirmTimerBtn').click();
+    });
+    document.getElementById('taskNameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('confirmTaskBtn').click();
+    });
+    document.getElementById('sessionDurationInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('confirmSessionBtn').click();
+    });
+
+    // Confirmation modal event listeners
+    document.getElementById('confirmDeleteBtn').addEventListener('click', executeClearCompleted);
+    document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+      hideModal('confirmModal');
+    });
+
+    pauseBtn.addEventListener('click', pauseTimer);
+    resumeBtn.addEventListener('click', resumeTimer);
+    stopBtn.addEventListener('click', stopTimer);
+
+    // Request notification permission
+    requestNotificationPermission();
+
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          console.log('SW registered!', reg);
+        }).catch(err => {
+          console.log('SW registration failed: ', err);
+        });
+      });
+    }
+
+  </script>
+</body>
+
+</html>
